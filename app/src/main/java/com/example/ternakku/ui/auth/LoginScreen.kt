@@ -1,10 +1,10 @@
 package com.example.ternakku.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -12,14 +12,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,6 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.ui.AppViewModelProvider
+import com.example.ternakku.ui.components.NeuButton
+import com.example.ternakku.ui.components.NeuTextField
+import com.example.ternakku.ui.theme.Bg
+import com.example.ternakku.ui.theme.Blue
+import com.example.ternakku.ui.theme.Green
+import com.example.ternakku.ui.theme.neuRaised
 
 @Composable
 fun LoginScreen(
@@ -68,49 +72,56 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(
+        containerColor = Bg,
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp)
+                .padding(horizontal = 28.dp, vertical = 24.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Box(
+                Modifier.size(96.dp).neuRaised(radius = 30.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Pets, contentDescription = null, tint = Green, modifier = Modifier.size(48.dp))
+            }
+            Spacer(Modifier.height(16.dp))
             Text(
-                "TernakKu",
-                style = MaterialTheme.typography.headlineLarge,
+                "TernakKU",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 "Masuk untuk mengelola katalog hewan ternak",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(36.dp))
 
-            OutlinedTextField(
+            NeuTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
-                singleLine = true,
-                isError = state.emailError != null,
-                supportingText = { state.emailError?.let { Text(it) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                label = "Email",
+                error = state.emailError,
                 enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
-            OutlinedTextField(
+            Spacer(Modifier.height(16.dp))
+            NeuTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
-                singleLine = true,
-                isError = state.passwordError != null,
-                supportingText = { state.passwordError?.let { Text(it) } },
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                label = "Password",
+                error = state.passwordError,
+                enabled = !state.isLoading,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
@@ -118,25 +129,17 @@ fun LoginScreen(
                             contentDescription = "Tampilkan password"
                         )
                     }
-                },
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(16.dp))
-
-            Button(
-                onClick = { vm.login(email, password) },
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth().height(48.dp)
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                } else {
-                    Text("Login")
                 }
-            }
+            )
+            Spacer(Modifier.height(28.dp))
+
+            NeuButton(
+                text = "Masuk",
+                onClick = { vm.login(email, password) },
+                loading = state.isLoading
+            )
             TextButton(onClick = onGoToRegister, enabled = !state.isLoading) {
-                Text("Belum punya akun? Daftar")
+                Text("Belum punya akun? Daftar", color = Blue)
             }
         }
     }
