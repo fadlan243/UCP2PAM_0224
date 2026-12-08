@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.ternakku.data.model.StatusHewan
 
 data class HewanListUiState(
     val isLoading: Boolean = false,
@@ -32,6 +33,16 @@ data class HewanListUiState(
             val matchStatus = statusFilter == null || h.status.equals(statusFilter, ignoreCase = true)
             matchQuery && matchStatus
         }
+    // Perbandingan stok: jumlah hewan TERSEDIA per jenis (maks. 5 jenis terbanyak)
+    val stokTersedia: Map<String, Int>
+        get() = items
+            .filter { it.status.equals(StatusHewan.TERSEDIA, ignoreCase = true) }
+            .groupingBy { it.jenis.trim().replaceFirstChar { c -> c.uppercase() } }
+            .eachCount()
+            .toList()
+            .sortedByDescending { it.second }
+            .take(5)
+            .toMap()
 }
 
 class HewanListViewModel(
@@ -82,4 +93,5 @@ class HewanListViewModel(
             onDone()
         }
     }
+
 }
