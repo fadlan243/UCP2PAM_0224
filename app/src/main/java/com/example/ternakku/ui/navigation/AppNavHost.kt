@@ -16,6 +16,7 @@ import com.example.ternakku.ui.auth.RegisterScreen
 import com.example.ternakku.ui.hewan.HewanDetailScreen
 import com.example.ternakku.ui.hewan.HewanFormScreen
 import com.example.ternakku.ui.hewan.HewanListScreen
+import com.example.ternakku.ui.profile.ProfileScreen
 
 object Routes {
     const val LOGIN = "login?email={email}"
@@ -85,6 +86,7 @@ fun AppNavHost(startDestination: String) {
                 onAdd = { navController.navigate(Routes.form()) },
                 onOpen = { id -> navController.navigate(Routes.detail(id)) },
                 onEdit = { id -> navController.navigate(Routes.form(id)) },
+                onProfile = { navController.navigate("profile") },
                 onLoggedOut = {
                     navController.navigate(Routes.login()) {
                         popUpTo(navController.graph.id) { inclusive = true }
@@ -114,6 +116,17 @@ fun AppNavHost(startDestination: String) {
             HewanFormScreen(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
+            )
+        }
+
+        composable("profile") {
+            ProfileScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = {
+                    navController.navigate(Routes.login()) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
             )
         }
     }
