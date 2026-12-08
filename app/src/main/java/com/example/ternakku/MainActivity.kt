@@ -28,11 +28,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val container = (application as TernakApplication).container
+        val freshLaunch = savedInstanceState == null
 
         setContent {
             TernakKuTheme { // <- sesuaikan dengan nama theme bawaan kamu
                 Surface(Modifier.fillMaxSize()) {
-                    AppRoot(container.tokenManager)
+                    AppRoot(container.tokenManager, freshLaunch)
                 }
             }
         }
@@ -40,14 +41,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AppRoot(tokenManager: TokenManager) {
+private fun AppRoot(tokenManager: TokenManager, freshLaunch: Boolean) {
     var startDestination by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Auto-login: kalau token masih tersimpan langsung ke halaman katalog
     LaunchedEffect(Unit) {
         if (startDestination == null) {
-            val token = tokenManager.token.first()
-            startDestination = if (token.isNullOrBlank()) Routes.LOGIN else Routes.LIST
+            // app dibuka dari awal -> hapus sesi lama, user wajib login lagi
+            if (freshLaunch) tokenManager.clear()
+            startDestination = Routes.LOGIN
         }
     }
 
