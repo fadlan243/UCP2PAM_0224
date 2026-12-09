@@ -26,7 +26,15 @@ private fun parseHttpError(e: HttpException): String {
         try {
             val json = JsonParser.parseString(body).asJsonObject
             val msg = json.get("message")
-            if (msg != null && !msg.isJsonNull) return msg.asString
+            if (msg != null && !msg.isJsonNull) {
+                val text = msg.asString
+                // Sequelize cuma kirim "Validation error" polos kalau data bentrok dengan unique constraint
+                return if (text.equals("Validation error", ignoreCase = true)) {
+                    "Data bentrok dengan data yang sudah tersimpan di server"
+                } else {
+                    text
+                }
+            }
 
             val errors = json.get("errors")
             if (errors != null && errors.isJsonArray) {

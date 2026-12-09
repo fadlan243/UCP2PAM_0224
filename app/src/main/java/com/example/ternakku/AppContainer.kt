@@ -2,6 +2,7 @@ package com.example.ternakku
 
 import android.app.Application
 import android.content.Context
+import com.example.ternakku.data.local.OwnershipManager
 import com.example.ternakku.data.local.TokenManager
 import com.example.ternakku.data.remote.ApiService
 import com.example.ternakku.data.remote.AuthInterceptor
@@ -17,6 +18,8 @@ import java.util.concurrent.TimeUnit
 // Dependency injection manual (sederhana, tanpa Hilt)
 class AppContainer(context: Context) {
     val tokenManager = TokenManager(context.applicationContext)
+
+    val ownershipManager = OwnershipManager(context.applicationContext)
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(AuthInterceptor(tokenManager))
@@ -36,7 +39,7 @@ class AppContainer(context: Context) {
     val api: ApiService = retrofit.create(ApiService::class.java)
 
     val authRepository = AuthRepository(api, tokenManager)
-    val hewanRepository = HewanRepository(api)
+    val hewanRepository = HewanRepository(api, tokenManager, ownershipManager)
 }
 
 class TernakApplication : Application() {
