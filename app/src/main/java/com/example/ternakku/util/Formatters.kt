@@ -19,14 +19,10 @@ object Formatters {
     private fun apiFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
 
     // "2024-05-01" -> "01 Mei 2024"
+    // "2026-12-03" -> "2026-12-03"
     fun tanggalIndo(raw: String?): String {
         if (raw.isNullOrBlank()) return "-"
-        return try {
-            val date = apiFormat().parse(raw.take(10)) ?: return raw
-            SimpleDateFormat("dd MMMM yyyy", localeId).apply { timeZone = utc }.format(date)
-        } catch (_: Exception) {
-            raw
-        }
+        return raw.take(10)
     }
 
     fun millisToApiDate(utcMillis: Long): String = apiFormat().format(Date(utcMillis))
