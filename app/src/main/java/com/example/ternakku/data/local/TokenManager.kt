@@ -20,10 +20,15 @@ class TokenManager(private val context: Context) {
     val token: Flow<String?> = context.sessionDataStore.data.map { it[tokenKey] }
     val username: Flow<String?> = context.sessionDataStore.data.map { it[usernameKey] }
 
-    suspend fun saveSession(token: String, username: String) {
+    private val userIdKey = stringPreferencesKey("user_id")
+
+    val userId: Flow<String?> = context.sessionDataStore.data.map { it[userIdKey] }
+
+    suspend fun saveSession(token: String, username: String, userId: String) {
         context.sessionDataStore.edit {
             it[tokenKey] = token
             it[usernameKey] = username
+            it[userIdKey] = userId
         }
     }
 
